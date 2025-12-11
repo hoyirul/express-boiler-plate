@@ -1,0 +1,52 @@
+import { DefaultServer } from "@/core/db";
+import { {{lowerCase name}}s } from "@/core/db/schema/{{name}}.schema";
+import { desc, eq, sql } from "drizzle-orm";
+import { Create{{pascalCase name}}DTO, Update{{pascalCase name}}DTO } from "@/modules/{{version}}/{{name}}/domains/{{name}}.types";
+
+export class {{pascalCase name}}Repository {
+  private getExecutor(tx?: any) {
+    return tx || DefaultServer();
+  }
+
+  async findAll(page: number = 1, perPage: number = 10, tx?: any) {
+    const db = await this.getExecutor(tx);
+    const offset = (page - 1) * perPage;
+
+    const items = await db.select().from({{lowerCase name}}s).orderBy(desc({{lowerCase name}}s.created_at)).limit(perPage).offset(offset);
+    const totalResult = await db.select({ count: sql`count(*)` }).from({{lowerCase name}}s);
+    const total = Number(totalResult[0]?.count ?? 0);
+
+    return { items, total };
+  }
+
+  async findById(id: string, tx?: any) {
+    const db = await this.getExecutor(tx);
+    const result = await db
+      .select()
+      .from({{lowerCase name}}s)
+      .where(eq({{lowerCase name}}s.id, id))
+      .limit(1);
+
+    return result[0] ?? null;
+  }
+
+  async create(payload: Create{{pascalCase name}}DTO, tx?: any) {
+    const db = await this.getExecutor(tx);
+    await db.insert({{lowerCase name}}s).values(payload);
+    return payload;
+  }
+
+  async update(id: string, payload: Update{{pascalCase name}}DTO, tx?: any) {
+    const db = await this.getExecutor(tx);
+    await db
+      .update({{lowerCase name}}s)
+      .set(payload)
+      .where(eq({{lowerCase name}}s.id, id));
+    return payload;
+  }
+
+  async delete(id: string, tx?: any) {
+    const db = await this.getExecutor(tx);
+    return db.delete({{lowerCase name}}s).where(eq({{lowerCase name}}s.id, id));
+  }
+}

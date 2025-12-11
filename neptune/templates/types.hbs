@@ -1,0 +1,12 @@
+import { z } from "zod";
+
+export const Create{{pascalCase name}}Schema = z.object({
+{{#each columns}}
+  {{this.name}}: {{#if (eq this.type "string")}}z.string(){{else if (eq this.type "number")}}z.number(){{else}}z.any(){{/if}},
+{{/each}}
+});
+
+export const Update{{pascalCase name}}Schema = Create{{pascalCase name}}Schema.partial();
+
+export type Create{{pascalCase name}}DTO = z.infer<typeof Create{{pascalCase name}}Schema>;
+export type Update{{pascalCase name}}DTO = z.infer<typeof Update{{pascalCase name}}Schema>;

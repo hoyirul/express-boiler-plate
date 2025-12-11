@@ -1,0 +1,12 @@
+export class {{pascalCase name}}Entity {
+{{#each columns}}
+  {{this.name}}!: {{this.type}};
+{{/each}}
+
+  created_at!: Date;
+  updated_at!: Date;
+
+  constructor(data: Partial<{{pascalCase name}}Entity>) {
+    Object.assign(this, data);
+  }
+}

@@ -1,0 +1,10 @@
+import { mysqlTable, serial, timestamp, varchar } from "drizzle-orm/mysql-core";
+
+export const {{name}} = mysqlTable("{{tableName}}", {
+  id: serial().primaryKey(),
+  {{#each columnsArray}}
+  {{this}}: varchar({ length: 255 }).notNull(),
+  {{/each}}
+  created_at: timestamp().notNull().defaultNow(),
+  updated_at: timestamp().notNull().defaultNow().onUpdateNow(),
+});
